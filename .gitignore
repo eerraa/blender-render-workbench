@@ -1,0 +1,43 @@
+# Local environment & generated settings
+.venv/
+brw.settings.json
+/.codex/config.toml
+/.agents/plugins/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tmp/
+dist/
+build/
+*.egg-info/
+
+# Per-run private CAD inputs, intermediate meshes, scenes, and renders
+runs/
+archive/
+
+# Large downloaded HDRIs/textures & external CAD caches
+assets/*.hdr
+assets/*.exr
+assets/*.png
+assets/*.jpg
+assets/*.jpeg
+assets/*.tif
+assets/*.tiff
+assets/*.blend
+*.step
+*.STEP
+*.stp
+*.STP
+*.iges
+*.IGES
+*.igs
+*.IGS
+!tests/fixtures/sample_cube.step
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.blend1
+*.bak-*

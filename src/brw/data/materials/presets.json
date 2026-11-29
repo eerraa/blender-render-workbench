@@ -1,0 +1,297 @@
+{
+  "anodized_alu_silver": {
+    "description": "Bead-blasted silver anodized aluminum",
+    "base_color": [0.76, 0.78, 0.80],
+    "metallic": 0.96,
+    "roughness": 0.26,
+    "roughness_variation": 0.04,
+    "grain_scale": 650.0,
+    "grain_bump": 0.015,
+    "bevel_mm": 0.22
+  },
+  "anodized_alu_silver_fine_matte": {
+    "description": "Fine bead-blasted low-sheen silver anodized A6061 aluminum",
+    "base_color": [0.71, 0.73, 0.75],
+    "metallic": 0.93,
+    "roughness": 0.37,
+    "roughness_variation": 0.032,
+    "grain_scale": 1600.0,
+    "grain_bump": 0.016,
+    "bevel_mm": 0.14
+  },
+  "anodized_alu_silver_beadblast_matte": {
+    "description": "Ultra-fine 220-240 grit velvet matte silver anodized A6061 aluminum",
+    "base_color": [0.66, 0.675, 0.695],
+    "metallic": 0.87,
+    "roughness": 0.52,
+    "roughness_variation": 0.04,
+    "roughness_scale": 85.0,
+    "grain_scale": 3400.0,
+    "grain_bump": 0.018,
+    "bevel_mm": 0.14
+  },
+  "alu_raw_machined": {
+    "description": "Raw CNC machined un-anodized aluminum with directional sheen",
+    "base_color": [0.78, 0.79, 0.81],
+    "metallic": 0.98,
+    "roughness": 0.30,
+    "roughness_variation": 0.04,
+    "anisotropic": 0.45,
+    "grain_scale": 900.0,
+    "grain_bump": 0.014,
+    "bevel_mm": 0.14
+  },
+  "titanium_warm_matte": {
+    "description": "Warm neutral bead-blasted matte titanium",
+    "base_color": [0.65, 0.64, 0.615],
+    "metallic": 0.90,
+    "roughness": 0.47,
+    "roughness_variation": 0.035,
+    "grain_scale": 2400.0,
+    "grain_bump": 0.020,
+    "bevel_mm": 0.14
+  },
+  "cerakote_silver": {
+    "description": "Matte ceramic / powder-coated metallic silver finish",
+    "base_color": [0.68, 0.69, 0.70],
+    "metallic": 0.52,
+    "roughness": 0.42,
+    "roughness_variation": 0.03,
+    "coat_weight": 0.18,
+    "coat_roughness": 0.34,
+    "grain_scale": 2200.0,
+    "grain_bump": 0.016,
+    "bevel_mm": 0.16
+  },
+  "anodized_alu_black_matte": {
+    "description": "Matte black anodized A5052-H32 aluminum",
+    "base_color": [0.032, 0.034, 0.038],
+    "metallic": 0.86,
+    "roughness": 0.50,
+    "roughness_variation": 0.035,
+    "grain_scale": 1400.0,
+    "grain_bump": 0.016,
+    "bevel_mm": 0.10
+  },
+  "anodized_alu_black_fine_matte": {
+    "description": "Fine bead-blasted low-sheen black anodized A6061 aluminum",
+    "base_color": [0.040, 0.043, 0.048],
+    "metallic": 0.91,
+    "roughness": 0.39,
+    "roughness_variation": 0.032,
+    "grain_scale": 1600.0,
+    "grain_bump": 0.016,
+    "bevel_mm": 0.14
+  },
+  "anodized_alu_black": {
+    "description": "Bead-blasted black anodized aluminum",
+    "base_color": [0.065, 0.068, 0.074],
+    "metallic": 0.92,
+    "roughness": 0.30,
+    "roughness_variation": 0.05,
+    "grain_scale": 700.0,
+    "grain_bump": 0.018,
+    "bevel_mm": 0.22
+  },
+  "anodized_alu_spacegray": {
+    "description": "Space gray anodized aluminum",
+    "base_color": [0.24, 0.25, 0.27],
+    "metallic": 0.94,
+    "roughness": 0.28,
+    "roughness_variation": 0.04,
+    "grain_scale": 650.0,
+    "grain_bump": 0.016,
+    "bevel_mm": 0.22
+  },
+  "anodized_alu_navy": {
+    "description": "Deep navy anodized aluminum",
+    "base_color": [0.06, 0.10, 0.20],
+    "metallic": 0.92,
+    "roughness": 0.27,
+    "roughness_variation": 0.04,
+    "grain_scale": 650.0,
+    "grain_bump": 0.016,
+    "bevel_mm": 0.22
+  },
+  "e_white_coating": {
+    "description": "Electrophoretic white (E-White) semi-matte coating",
+    "base_color": [0.89, 0.89, 0.87],
+    "metallic": 0.0,
+    "roughness": 0.28,
+    "roughness_variation": 0.03,
+    "coat_weight": 0.35,
+    "coat_roughness": 0.18,
+    "grain_scale": 800.0,
+    "grain_bump": 0.008,
+    "bevel_mm": 0.25
+  },
+  "brushed_brass": {
+    "description": "Brushed brass (weights and accents)",
+    "base_color": [0.84, 0.65, 0.30],
+    "metallic": 1.0,
+    "roughness": 0.22,
+    "roughness_variation": 0.05,
+    "anisotropic": 0.55,
+    "grain_scale": 500.0,
+    "grain_bump": 0.012,
+    "bevel_mm": 0.18
+  },
+  "sandblasted_brass_matte": {
+    "description": "Fine sandblasted matte brass",
+    "base_color": [0.81, 0.63, 0.29],
+    "metallic": 0.96,
+    "roughness": 0.43,
+    "roughness_variation": 0.035,
+    "grain_scale": 1500.0,
+    "grain_bump": 0.018,
+    "bevel_mm": 0.14
+  },
+  "brushed_steel": {
+    "description": "Brushed stainless steel",
+    "base_color": [0.72, 0.73, 0.75],
+    "metallic": 1.0,
+    "roughness": 0.20,
+    "roughness_variation": 0.05,
+    "anisotropic": 0.60,
+    "grain_scale": 550.0,
+    "grain_bump": 0.012,
+    "bevel_mm": 0.18
+  },
+  "mirror_pvd_gold": {
+    "description": "Mirror PVD gold / polished brass",
+    "base_color": [0.92, 0.74, 0.36],
+    "metallic": 1.0,
+    "roughness": 0.04,
+    "roughness_variation": 0.01,
+    "bevel_mm": 0.15
+  },
+  "copper_raw": {
+    "description": "Machined raw copper",
+    "base_color": [0.88, 0.49, 0.36],
+    "metallic": 1.0,
+    "roughness": 0.20,
+    "roughness_variation": 0.05,
+    "grain_scale": 500.0,
+    "grain_bump": 0.01,
+    "bevel_mm": 0.18
+  },
+  "pbt_matte_offwhite": {
+    "description": "Fine-textured matte off-white PBT plastic",
+    "base_color": [0.84, 0.82, 0.78],
+    "metallic": 0.0,
+    "roughness": 0.44,
+    "roughness_variation": 0.05,
+    "ior": 1.49,
+    "grain_scale": 900.0,
+    "grain_bump": 0.02,
+    "bevel_mm": 0.20
+  },
+  "pbt_matte_charcoal": {
+    "description": "Fine-textured matte charcoal PBT plastic",
+    "base_color": [0.11, 0.115, 0.125],
+    "metallic": 0.0,
+    "roughness": 0.46,
+    "roughness_variation": 0.05,
+    "ior": 1.49,
+    "grain_scale": 900.0,
+    "grain_bump": 0.022,
+    "bevel_mm": 0.20
+  },
+  "abs_satin_black": {
+    "description": "Satin black injection-molded ABS plastic",
+    "base_color": [0.06, 0.062, 0.066],
+    "metallic": 0.0,
+    "roughness": 0.32,
+    "roughness_variation": 0.04,
+    "ior": 1.54,
+    "coat_weight": 0.15,
+    "coat_roughness": 0.22,
+    "bevel_mm": 0.22
+  },
+  "abs_gloss_white": {
+    "description": "Gloss white ABS plastic",
+    "base_color": [0.91, 0.91, 0.90],
+    "metallic": 0.0,
+    "roughness": 0.10,
+    "roughness_variation": 0.02,
+    "ior": 1.54,
+    "coat_weight": 0.50,
+    "coat_roughness": 0.06,
+    "bevel_mm": 0.22
+  },
+  "polycarbonate_frosted": {
+    "description": "Translucent frosted polycarbonate (PC)",
+    "base_color": [0.92, 0.94, 0.96],
+    "metallic": 0.0,
+    "roughness": 0.26,
+    "ior": 1.58,
+    "transmission_weight": 0.78,
+    "coat_weight": 0.20,
+    "coat_roughness": 0.12,
+    "bevel_mm": 0.22
+  },
+  "acrylic_clear": {
+    "description": "Clear acrylic / optical lens",
+    "base_color": [0.97, 0.985, 0.99],
+    "metallic": 0.0,
+    "roughness": 0.02,
+    "ior": 1.49,
+    "transmission_weight": 0.96,
+    "bevel_mm": 0.15
+  },
+  "silicone_matte_black": {
+    "description": "Matte black silicone / elastomer (gaskets and feet)",
+    "base_color": [0.04, 0.042, 0.045],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "roughness_variation": 0.05,
+    "ior": 1.43,
+    "bevel_mm": 0.30
+  },
+  "pcb_matte_black": {
+    "description": "Matte black PCB solder mask",
+    "base_color": [0.035, 0.038, 0.042],
+    "metallic": 0.05,
+    "roughness": 0.36,
+    "roughness_variation": 0.04,
+    "coat_weight": 0.25,
+    "coat_roughness": 0.25,
+    "bevel_mm": 0.12
+  },
+  "pcb_green": {
+    "description": "Classic green PCB solder mask",
+    "base_color": [0.03, 0.21, 0.09],
+    "metallic": 0.05,
+    "roughness": 0.28,
+    "roughness_variation": 0.04,
+    "coat_weight": 0.45,
+    "coat_roughness": 0.15,
+    "bevel_mm": 0.12
+  },
+  "pcb_gloss_red": {
+    "description": "Gloss red FR4 PCB solder mask",
+    "base_color": [0.46, 0.028, 0.025],
+    "metallic": 0.04,
+    "roughness": 0.18,
+    "roughness_variation": 0.025,
+    "coat_weight": 0.80,
+    "coat_roughness": 0.06,
+    "bevel_mm": 0.10
+  },
+  "fr4_plate": {
+    "description": "FR4 fiberglass sheet with fine weave texture",
+    "base_color": [0.06, 0.065, 0.06],
+    "metallic": 0.02,
+    "roughness": 0.45,
+    "grain_scale": 1200.0,
+    "grain_bump": 0.025,
+    "bevel_mm": 0.12
+  },
+  "gold_enig_pad": {
+    "description": "ENIG gold-plated contact pad / metal shield",
+    "base_color": [0.94, 0.77, 0.34],
+    "metallic": 1.0,
+    "roughness": 0.14,
+    "bevel_mm": 0.08
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/hdris/studio",
+  "api_files_template": "https://api.polyhaven.com/files/{name}",
+  "hdris": [
+    {
+      "name": "studio_small_08",
+      "filename": "studio_small_08_2k.exr",
+      "resolution": "2k",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/studio_small_08_2k.exr",
+      "description": "Balanced soft overhead softbox studio (neutral reflections for clean catalog shots and silver anodized aluminum)",
+      "recommended_for": ["studio-clean", "anodized-silver", "general-product"]
+    },
+    {
+      "name": "studio_small_09",
+      "filename": "studio_small_09_2k.exr",
+      "resolution": "2k",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/studio_small_09_2k.exr",
+      "description": "High-contrast softboxes with dark studio walls (crisp metallic bevels, dark studio, black anodized, brass)",
+      "recommended_for": ["studio-dark", "anodized-black", "brass", "chamfer-highlights"]
+    },
+    {
+      "name": "photo_studio_loft_hall",
+      "filename": "photo_studio_loft_hall_2k.exr",
+      "resolution": "2k",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/photo_studio_loft_hall_2k.exr",
+      "description": "Large soft natural-daylight loft studio (warm organic specular gradients for warm studio and satin metals)",
+      "recommended_for": ["studio-warm", "brass", "lifestyle-studio"]
+    },
+    {
+      "name": "studio_small_03",
+      "filename": "studio_small_03_2k.exr",
+      "resolution": "2k",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/studio_small_03_2k.exr",
+      "description": "Multi-softbox studio with clean specular strips (broad linear reflections across flat machined surfaces)",
+      "recommended_for": ["studio-clean", "machined-metal", "glossy-plastic"]
+    }
+  ]
+}

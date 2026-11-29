@@ -1,0 +1,134 @@
+{
+  "name": "studio-warm",
+  "description": "Warm cream-stone cyclorama studio lighting ideal for silver, brass, and tactile hardware finishes",
+  "render": {
+    "preview": {
+      "width": 1200,
+      "height": 900,
+      "samples": 48,
+      "denoiser": "OPTIX"
+    },
+    "final": {
+      "width": 2560,
+      "height": 1920,
+      "samples": 256,
+      "denoiser": "OPTIX"
+    },
+    "transparent_bg": false,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.0
+  },
+  "studio": {
+    "backdrop": "bowl",
+    "backdrop_color": [0.72, 0.68, 0.62],
+    "backdrop_roughness": 0.72,
+    "world_color": [0.78, 0.74, 0.68],
+    "world_strength": 0.20,
+    "hdri_path": null,
+    "hdri_rotation_deg": 0.0,
+    "hdri_strength": 0.8,
+    "lights": [
+      {
+        "name": "KeySoftbox",
+        "azimuth_deg": 50.0,
+        "elevation_deg": 32.0,
+        "distance_mult": 3.1,
+        "size_mult": 1.7,
+        "size_y_mult": 1.1,
+        "energy_base": 6.0,
+        "color": [1.0, 0.94, 0.86],
+        "spread_deg": 110.0
+      },
+      {
+        "name": "TopStrip",
+        "azimuth_deg": -5.0,
+        "elevation_deg": 74.0,
+        "distance_mult": 3.0,
+        "size_mult": 2.3,
+        "size_y_mult": 0.75,
+        "energy_base": 2.8,
+        "color": [1.0, 0.97, 0.93],
+        "spread_deg": 118.0
+      },
+      {
+        "name": "FillSoftbox",
+        "azimuth_deg": -62.0,
+        "elevation_deg": 22.0,
+        "distance_mult": 3.4,
+        "size_mult": 2.2,
+        "size_y_mult": 1.4,
+        "energy_base": 1.8,
+        "color": [0.91, 0.94, 1.0],
+        "spread_deg": 130.0
+      },
+      {
+        "name": "RimBacklight",
+        "azimuth_deg": -142.0,
+        "elevation_deg": 26.0,
+        "distance_mult": 3.0,
+        "size_mult": 1.7,
+        "size_y_mult": 0.6,
+        "energy_base": 4.4,
+        "color": [1.0, 0.96, 0.90],
+        "spread_deg": 92.0
+      }
+    ]
+  },
+  "model": {
+    "unit_scale": "auto",
+    "rotation_deg": [0.0, 0.0, 0.0],
+    "auto_smooth_angle_deg": 35.0,
+    "default_bevel_mm": 0.25
+  },
+  "materials": {
+    "default": "preserve_cad",
+    "assignments": []
+  },
+  "cameras": {
+    "default": "hero",
+    "presets": {
+      "hero": {
+        "azimuth_deg": 36.0,
+        "elevation_deg": 23.0,
+        "lens_mm": 85.0,
+        "frame_fill": 0.72,
+        "dof_enabled": false,
+        "fstop": 5.6
+      },
+      "hero_left": {
+        "azimuth_deg": -36.0,
+        "elevation_deg": 23.0,
+        "lens_mm": 85.0,
+        "frame_fill": 0.72,
+        "dof_enabled": false,
+        "fstop": 5.6
+      },
+      "front": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 14.0,
+        "lens_mm": 100.0,
+        "frame_fill": 0.74,
+        "dof_enabled": false,
+        "fstop": 8.0
+      },
+      "top": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 84.0,
+        "lens_mm": 85.0,
+        "frame_fill": 0.74,
+        "dof_enabled": false,
+        "fstop": 8.0
+      },
+      "low": {
+        "azimuth_deg": 28.0,
+        "elevation_deg": 10.0,
+        "lens_mm": 65.0,
+        "frame_fill": 0.72,
+        "dof_enabled": true,
+        "fstop": 3.5
+      }
+    }
+  },
+  "extensions": {}
+}

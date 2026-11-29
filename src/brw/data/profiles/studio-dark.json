@@ -1,0 +1,134 @@
+{
+  "name": "studio-dark",
+  "description": "Dark charcoal cyclorama with crisp rim lights to accentuate machined chamfers and metallic finishes",
+  "render": {
+    "preview": {
+      "width": 1200,
+      "height": 900,
+      "samples": 64,
+      "denoiser": "OPTIX"
+    },
+    "final": {
+      "width": 2560,
+      "height": 1920,
+      "samples": 320,
+      "denoiser": "OPTIX"
+    },
+    "transparent_bg": false,
+    "view_transform": "AgX",
+    "look": "AgX - High Contrast",
+    "exposure": 0.0
+  },
+  "studio": {
+    "backdrop": "bowl",
+    "backdrop_color": [0.045, 0.048, 0.055],
+    "backdrop_roughness": 0.42,
+    "world_color": [0.03, 0.035, 0.045],
+    "world_strength": 0.06,
+    "hdri_path": null,
+    "hdri_rotation_deg": 0.0,
+    "hdri_strength": 0.6,
+    "lights": [
+      {
+        "name": "KeySoftbox",
+        "azimuth_deg": 48.0,
+        "elevation_deg": 30.0,
+        "distance_mult": 3.0,
+        "size_mult": 1.4,
+        "size_y_mult": 0.75,
+        "energy_base": 5.5,
+        "color": [0.98, 0.99, 1.0],
+        "spread_deg": 85.0
+      },
+      {
+        "name": "TopStrip",
+        "azimuth_deg": 0.0,
+        "elevation_deg": 76.0,
+        "distance_mult": 2.9,
+        "size_mult": 2.2,
+        "size_y_mult": 0.45,
+        "energy_base": 3.2,
+        "color": [0.94, 0.97, 1.0],
+        "spread_deg": 95.0
+      },
+      {
+        "name": "RimLeft",
+        "azimuth_deg": -138.0,
+        "elevation_deg": 24.0,
+        "distance_mult": 2.8,
+        "size_mult": 1.5,
+        "size_y_mult": 0.45,
+        "energy_base": 5.2,
+        "color": [0.90, 0.95, 1.0],
+        "spread_deg": 75.0
+      },
+      {
+        "name": "RimRight",
+        "azimuth_deg": 135.0,
+        "elevation_deg": 20.0,
+        "distance_mult": 2.9,
+        "size_mult": 1.2,
+        "size_y_mult": 0.45,
+        "energy_base": 3.8,
+        "color": [1.0, 0.94, 0.86],
+        "spread_deg": 80.0
+      }
+    ]
+  },
+  "model": {
+    "unit_scale": "auto",
+    "rotation_deg": [0.0, 0.0, 0.0],
+    "auto_smooth_angle_deg": 35.0,
+    "default_bevel_mm": 0.25
+  },
+  "materials": {
+    "default": "preserve_cad",
+    "assignments": []
+  },
+  "cameras": {
+    "default": "hero",
+    "presets": {
+      "hero": {
+        "azimuth_deg": 35.0,
+        "elevation_deg": 22.0,
+        "lens_mm": 85.0,
+        "frame_fill": 0.72,
+        "dof_enabled": false,
+        "fstop": 5.6
+      },
+      "hero_left": {
+        "azimuth_deg": -35.0,
+        "elevation_deg": 22.0,
+        "lens_mm": 85.0,
+        "frame_fill": 0.72,
+        "dof_enabled": false,
+        "fstop": 5.6
+      },
+      "front": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 12.0,
+        "lens_mm": 100.0,
+        "frame_fill": 0.74,
+        "dof_enabled": false,
+        "fstop": 8.0
+      },
+      "top": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 84.0,
+        "lens_mm": 85.0,
+        "frame_fill": 0.74,
+        "dof_enabled": false,
+        "fstop": 8.0
+      },
+      "low": {
+        "azimuth_deg": 26.0,
+        "elevation_deg": 9.0,
+        "lens_mm": 65.0,
+        "frame_fill": 0.72,
+        "dof_enabled": true,
+        "fstop": 2.8
+      }
+    }
+  },
+  "extensions": {}
+}
