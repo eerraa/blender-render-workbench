@@ -3,7 +3,9 @@
 Security & Design Properties:
 - 13 focused tools operating strictly inside the server's configured workspace (`BRW_WORKSPACE` or default OS runs dir).
 - Headless Cycles recipe-driven pipeline + authenticated session-scoped read-only Live Bridge.
-- NO `live_exec` / arbitrary Python execution tool, NO `workspace` escape parameter.
+- NO `live_exec` / arbitrary Python execution tool, NO `workspace` escape parameter on any tool. Only the user's
+  launch command (`--workspace`, `--config-dir`, `--cache-dir`, `--runtime-dir`) or environment sets locations.
+- Every tool failure reaches the client as text naming the cause (`errors.report_failure`), without Live tokens.
 - Sync `render(..., background=False)` for fast previews and non-blocking `render(..., background=True)`
   + `render_status(job_id, cancel=...)` for multi-angle final renders with Blender process-tree cleanup.
 """
@@ -11,12 +13,17 @@ Security & Design Properties:
 from __future__ import annotations
 
 import argparse
+import functools
+import os
+from collections.abc import Callable
+from pathlib import Path
 from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from . import config, engine, jobs, live_client
+from . import config, engine, errors, jobs, live_client
 
 INSTRUCTIONS = """\
 Blender Render Workbench — CAD/STEP studio rendering via Blender Cycles. Follow the `brw` skill for full workflow guidance.
@@ -29,17 +36,43 @@ WRITE_IDEMPOTENT = ToolAnnotations(readOnlyHint=False, destructiveHint=False, id
 DESTRUCTIVE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False)
 DESTRUCTIVE_IDEMPOTENT = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 
+# Launch option -> (environment variable it overrides for this server process, help text)
+LOCATION_OPTIONS = {
+    "--workspace": ("BRW_WORKSPACE", "Folder for render runs and their results"),
+    "--config-dir": ("BRW_CONFIG_DIR", "Folder holding config.toml, profiles/ and materials/"),
+    "--cache-dir": ("BRW_CACHE_DIR", "Cache folder; HDRIs live in its assets/ subfolder"),
+    "--runtime-dir": (
+        "BRW_RUNTIME_DIR",
+        "Folder for Live Bridge session files; they hold access tokens, so keep it private to your account",
+    ),
+}
+
 
 def create_server() -> MCPServer:
     mcp = MCPServer(name="brw", version=config.VERSION, instructions=INSTRUCTIONS)
     job_manager = jobs.RenderJobManager()
 
-    @mcp.tool(annotations=READ_ONLY)
+    def tool(annotations: ToolAnnotations) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Register a tool whose failures tell the client what went wrong."""
+
+        def register(fn: Callable[..., Any]) -> Callable[..., Any]:
+            @functools.wraps(fn)
+            def call(*args: Any, **kwargs: Any) -> Any:
+                try:
+                    return fn(*args, **kwargs)
+                except Exception as exc:
+                    raise ToolError(errors.report_failure(exc, fn.__name__)) from exc
+
+            return mcp.tool(annotations=annotations)(call)
+
+        return register
+
+    @tool(READ_ONLY)
     def doctor(probe_gpu: bool = True) -> dict[str, Any]:
         """Check Blender binary, GPU backends, Python packages, limits, HDRIs, and active Live sessions."""
         return engine.doctor(probe_gpu=probe_gpu)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @tool(READ_ONLY)
     def catalog(
         kind: Literal["all", "profiles", "materials", "hdris", "runs"] = "all",
     ) -> dict[str, Any]:
@@ -55,7 +88,7 @@ def create_server() -> MCPServer:
             out["runs"] = engine.list_runs()
         return out
 
-    @mcp.tool(annotations=DESTRUCTIVE)
+    @tool(DESTRUCTIVE)
     def create_run(
         input_path: str,
         name: str | None = None,
@@ -76,7 +109,7 @@ def create_server() -> MCPServer:
             hdri=hdri,
         )
 
-    @mcp.tool(annotations=DESTRUCTIVE)
+    @tool(DESTRUCTIVE)
     def add_assembly(
         run_name: str,
         input_path: str,
@@ -101,22 +134,22 @@ def create_server() -> MCPServer:
             overwrite=overwrite,
         )
 
-    @mcp.tool(annotations=DESTRUCTIVE)
+    @tool(DESTRUCTIVE)
     def remove_assembly(run_name: str, assembly_id: str) -> dict[str, Any]:
         """Remove a merged secondary assembly from a run."""
         return engine.remove_assembly(run_name=run_name, assembly_id=assembly_id)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @tool(READ_ONLY)
     def inspect_run(run_name: str) -> dict[str, Any]:
         """Inspect a run's resolved paths, metadata, part meshes, recipe.json, scene.blend, and renders."""
         return engine.get_run(run_name=run_name)
 
-    @mcp.tool(annotations=WRITE_IDEMPOTENT)
+    @tool(WRITE_IDEMPOTENT)
     def update_recipe(run_name: str, patch: dict[str, Any]) -> dict[str, Any]:
         """Deep-merge a JSON object patch into recipe.json (null deletes a key; lists replace wholesale)."""
         return engine.update_recipe(run_name=run_name, patch=patch)
 
-    @mcp.tool(annotations=WRITE_IDEMPOTENT)
+    @tool(WRITE_IDEMPOTENT)
     def set_material_group(
         run_name: str,
         group: str,
@@ -128,7 +161,7 @@ def create_server() -> MCPServer:
             run_name=run_name, rules=rules, group=group, position=position
         )
 
-    @mcp.tool(annotations=WRITE_SAFE)
+    @tool(WRITE_SAFE)
     def render(
         run_name: str,
         mode: Literal["preview", "final"] = "preview",
@@ -158,21 +191,22 @@ def create_server() -> MCPServer:
             transparent_bg=transparent_bg,
             samples=samples,
             output_tag=output_tag,
+            keep_failed_log=True,
         )
 
-    @mcp.tool(annotations=DESTRUCTIVE_IDEMPOTENT)
+    @tool(DESTRUCTIVE_IDEMPOTENT)
     def render_status(job_id: str, cancel: bool = False) -> dict[str, Any]:
         """Query the status of a background render job, or pass cancel=True to stop its Blender process tree."""
         if cancel:
             return job_manager.cancel_job(job_id)
         return job_manager.get_status(job_id)
 
-    @mcp.tool(annotations=WRITE_SAFE)
+    @tool(WRITE_SAFE)
     def open_scene(run_name: str, live: bool = True) -> dict[str, Any]:
         """Open a run's scene.blend in Blender GUI (`--disable-autoexec`), optionally with session-scoped Live Bridge."""
         return engine.open_scene(run_name=run_name, live=live)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @tool(READ_ONLY)
     def live_status(run_name: str | None = None, detail: bool = False) -> dict[str, Any]:
         """Check active Live Bridge session(s), ping a run, or pass detail=True for full live scene_info."""
         runs_root = config.get_runs_dir()
@@ -182,7 +216,7 @@ def create_server() -> MCPServer:
             return live_client.ping_live(run_name=run_name, runs_root=runs_root)
         return {"sessions": live_client.list_sessions()}
 
-    @mcp.tool(annotations=WRITE_IDEMPOTENT)
+    @tool(WRITE_IDEMPOTENT)
     def live_sync_camera(
         run_name: str,
         camera_name: str = "live",
@@ -198,9 +232,39 @@ def create_server() -> MCPServer:
     return mcp
 
 
+def _location_arg(raw: str) -> str:
+    try:
+        path = Path(raw.strip()).expanduser()
+    except RuntimeError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+    if not path.is_absolute():
+        raise argparse.ArgumentTypeError(
+            f"expected an absolute path, got {raw!r} (MCP clients choose the server's working directory "
+            "and do not expand variables)"
+        )
+    if path.exists() and not path.is_dir():
+        raise argparse.ArgumentTypeError(f"not a folder: {path}")
+    return str(path)
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="brw-mcp",
+        description="Blender Render Workbench stdio MCP server",
+        epilog="Each option takes precedence over its environment variable. Omitted options change nothing.",
+        allow_abbrev=False,
+    )
+    for option, (env_name, text) in LOCATION_OPTIONS.items():
+        parser.add_argument(
+            option, dest=env_name, type=_location_arg, metavar="DIR", help=f"{text} (overrides {env_name})"
+        )
+    return parser
+
+
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="brw-mcp", description="Blender Render Workbench stdio MCP server")
-    parser.parse_args(argv)
+    for env_name, value in vars(_build_parser().parse_args(argv)).items():
+        if value is not None:
+            os.environ[env_name] = value
     server = create_server()
     server.run(transport="stdio")
 

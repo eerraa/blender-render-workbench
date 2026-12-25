@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import config, engine, live_client
+from . import config, engine, live_client, paths
 
 
 def _print_json(data: object) -> None:
@@ -67,9 +67,26 @@ def _format_cli_command(parts: list[str]) -> str:
     return shlex.join(parts)
 
 
-def format_mcp_config(client: str, *, scope: str = "user") -> dict[str, Any]:
+def _current_location_args(workspace: str | None = None) -> list[str]:
+    """Return the `brw-mcp` launch options naming the folders this CLI call uses."""
+    return [
+        "--workspace",
+        str(config.get_runs_dir(workspace=workspace)),
+        "--config-dir",
+        str(paths.get_config_dir()),
+        "--cache-dir",
+        str(paths.get_cache_dir()),
+        "--runtime-dir",
+        str(paths.get_runtime_dir()),
+    ]
+
+
+def format_mcp_config(
+    client: str, *, scope: str = "user", server_args: list[str] | None = None
+) -> dict[str, Any]:
     """Generate a copy-paste MCP configuration snippet without modifying external files."""
     cmd, args = _resolve_mcp_command()
+    args = [*args, *(server_args or [])]
     c = client.strip().lower()
 
     if c == "codex":
@@ -153,6 +170,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cfg = mcp_sub.add_parser("config", help="Print copy-paste MCP config snippet for an agent client")
     p_cfg.add_argument("--client", required=True, choices=["claude", "codex", "generic"])
     p_cfg.add_argument("--scope", choices=["user", "project"], default="user")
+    p_cfg.add_argument(
+        "--pin-dirs",
+        action="store_true",
+        help="Write the current runs, config, cache and Live session folders into the server's launch command "
+        "(for MCP clients that pass no environment or give servers their own user folder)",
+    )
 
     p_start = sub.add_parser("start", help="Create an isolated run from a STEP/GLB/OBJ/FBX/USD/STL model")
     p_start.add_argument("input", help="Path to primary STEP/STP/IGES/GLB/OBJ/FBX/USD/STL file")
@@ -289,7 +312,8 @@ def main(argv: list[str] | None = None) -> int:
                 _print_json(config.fetch_hdris(names=args.name, force=args.force))
         elif args.cmd == "mcp":
             if args.mcp_cmd == "config":
-                _print_json(format_mcp_config(args.client, scope=args.scope))
+                server_args = _current_location_args(ws) if args.pin_dirs else None
+                _print_json(format_mcp_config(args.client, scope=args.scope, server_args=server_args))
         elif args.cmd == "runs":
             _print_json(engine.list_runs(workspace=ws))
         elif args.cmd == "start":

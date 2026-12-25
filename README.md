@@ -16,6 +16,7 @@ STEP / IGES / GLB / OBJ / FBX / USD / STL (+ optional secondary assemblies)
   ├── parts.json         (detected CAD parts & mesh paths)
   ├── recipe.json        (Single Source of Truth: studio, HDRI, PBR materials, cameras, extensions)
   ├── scene.blend        (generated scene, ready to open in Blender GUI)
+  ├── logs/              (full Blender logs of the last 10 failed MCP renders)
   └── renders/           (preview_*.png / final_*.png)
         │
         ├──▶ CLI (`brw`) & MCP (`brw-mcp`)
@@ -107,6 +108,25 @@ brw mcp config --client codex --scope user
 brw mcp config --client generic             # standard mcpServers JSON (Antigravity, Pi, Cursor, VS Code)
 ```
 
+### Choosing folders in the launch command
+
+`brw-mcp` uses the same folders as the CLI. Some MCP clients pass no environment variables or give each server its own empty user folder; `brw` then no longer sees your runs, `config.toml` and HDRIs, and new results land in that folder. Name the folders in the launch command instead:
+
+```bash
+brw-mcp --workspace "/abs/renders" --config-dir "/abs/brw/config" --cache-dir "/abs/brw/cache" --runtime-dir "/abs/brw/live"
+```
+
+| Option | Overrides | Holds |
+| :--- | :--- | :--- |
+| `--workspace` | `BRW_WORKSPACE` | runs and their renders |
+| `--config-dir` | `BRW_CONFIG_DIR` | `config.toml`, `profiles/`, `materials/` |
+| `--cache-dir` | `BRW_CACHE_DIR` | HDRIs in `assets/` (on Windows also Live Bridge sessions, unless `--runtime-dir` is set) |
+| `--runtime-dir` | `BRW_RUNTIME_DIR` | Live Bridge session files; they contain access tokens, so choose a folder only your account can read |
+
+All options are optional and take absolute paths. Omitted ones keep the environment variable, `config.toml` or OS default. `brw mcp config --client <client> --pin-dirs` prints a snippet that names the folders your CLI uses now (add `brw --workspace <dir> mcp config ...` for another runs folder). The `doctor` tool shows the folders in effect. If you choose folders other than the CLI's, set the matching environment variables when you run `brw`, for example `BRW_CACHE_DIR` for `brw assets fetch-hdris`.
+
+### Tools
+
 The `brw` MCP server exposes **13 focused tools**:
 
 - **Discovery:** `doctor`, `catalog` (`profiles`, `materials`, `hdris`, `runs`), `inspect_run`
@@ -116,8 +136,10 @@ The `brw` MCP server exposes **13 focused tools**:
 
 Workflow & concurrency notes:
 - `render` writes PNGs into `runs/<name>/renders/` and returns their disk paths so agents with file/image viewing tools inspect the actual PNGs visually.
+- A failed call returns the same reason as the CLI, including the available values. An unexpected error also names its type and source line, and its traceback goes to the server's stderr.
+- A failed render (waiting or `background=True`) returns the reason first, then the path of the full Blender log in `runs/<name>/logs/` and the log itself (the last 12,000 characters if it is longer).
 - Runs are protected by external per-run file locks (`<runs_root>/.locks/<run>.lock`). Keep one active agent per run when iterating on `recipe.json`.
-- Environment variables: `BRW_WORKSPACE` (runs root override), `BRW_BLENDER_BIN` (Blender executable path), `BRW_ALLOWED_ROOTS` (optional path-separated allowlist for input CAD files), `BRW_DEVICE` (`OPTIX`/`CUDA`/`HIP`/`ONEAPI`/`METAL`/`CPU`).
+- Environment variables: `BRW_WORKSPACE` (runs root override), `BRW_CONFIG_DIR`, `BRW_CACHE_DIR`, `BRW_RUNTIME_DIR` (see above), `BRW_BLENDER_BIN` (Blender executable path), `BRW_ALLOWED_ROOTS` (optional path-separated allowlist for input CAD files), `BRW_DEVICE` (`OPTIX`/`CUDA`/`HIP`/`ONEAPI`/`METAL`/`CPU`).
 
 ## Recipe Semantics & Format Notes
 

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import stat
 import sys
 from pathlib import Path
+from typing import Any
 
 from platformdirs import user_cache_dir, user_config_dir, user_data_dir, user_runtime_dir
 
@@ -112,6 +114,15 @@ def check_allowed_input_root(
     raise PermissionError(
         f"Input path {resolved} is outside BRW_ALLOWED_ROOTS ({', '.join(str(r) for r in allowed)})."
     )
+
+
+def read_json(path: Path, *, encoding: str = "utf-8") -> Any:
+    """Parse a JSON file; a parse error keeps its type and text and gains a note naming the file."""
+    try:
+        return json.loads(path.read_text(encoding=encoding))
+    except ValueError as exc:
+        exc.add_note(f"While reading {path}")
+        raise
 
 
 def get_package_dir() -> Path:

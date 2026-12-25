@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "blender-render-workbench"
-version = "0.1.0"
+version = "0.1.1"
 description = "Photorealistic CAD/STEP studio rendering workbench powered by Blender Cycles, CLI, MCP, and safe session-scoped Live Bridge"
 readme = "README.md"
 license = "MIT AND GPL-3.0-or-later AND CC0-1.0"

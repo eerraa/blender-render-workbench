@@ -18,9 +18,10 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Literal
 
-from . import cad, config, live_client, paths
+from . import cad, config, errors, live_client, paths
 
 SCHEMA_VERSION = 1
+MAX_KEPT_FAILED_LOGS = 10
 
 
 def _now_iso() -> str:
@@ -268,7 +269,7 @@ def list_runs(workspace: str | Path | None = None) -> list[dict[str, Any]]:
         if not meta_path.is_file():
             continue
         try:
-            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            meta = paths.read_json(meta_path)
         except Exception:
             continue
         renders = (
@@ -614,8 +615,8 @@ def add_assembly(
         if asm_id == "primary":
             raise ValueError("assembly_id 'primary' is reserved for the run's base model.")
 
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+        meta = paths.read_json(meta_path)
+        recipe = paths.read_json(recipe_path)
         assemblies = list(_normalize_assemblies_meta(meta))
 
         existing_idx = next((i for i, a in enumerate(assemblies) if a["id"] == asm_id), None)
@@ -684,8 +685,8 @@ def remove_assembly(
         if not meta_path.is_file() or not recipe_path.is_file():
             raise FileNotFoundError(f"Run '{run_name}' not found at {rdir}")
 
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+        meta = paths.read_json(meta_path)
+        recipe = paths.read_json(recipe_path)
         assemblies = list(_normalize_assemblies_meta(meta))
 
         idx = next((i for i, a in enumerate(assemblies) if a["id"] == asm_id), None)
@@ -723,10 +724,10 @@ def get_run(run_name: str, *, workspace: str | Path | None = None) -> dict[str, 
     _runs_root, rdir = _run_dir(run_name, workspace=workspace)
     if not rdir.is_dir() or not (rdir / "run_meta.json").is_file():
         raise FileNotFoundError(f"Run '{run_name}' not found at {rdir}")
-    meta = json.loads((rdir / "run_meta.json").read_text(encoding="utf-8"))
-    recipe = json.loads((rdir / "recipe.json").read_text(encoding="utf-8"))
+    meta = paths.read_json(rdir / "run_meta.json")
+    recipe = paths.read_json(rdir / "recipe.json")
     parts_path = rdir / "parts.json"
-    parts = json.loads(parts_path.read_text(encoding="utf-8")) if parts_path.is_file() else {}
+    parts = paths.read_json(parts_path) if parts_path.is_file() else {}
     renders_dir = rdir / "renders"
     generated_dir = rdir / "generated"
     renders = sorted(str(p) for p in renders_dir.glob("*.png")) if renders_dir.is_dir() else []
@@ -757,7 +758,7 @@ def update_recipe(
     with _run_lock(runs_root, rdir.name):
         if not recipe_path.is_file():
             raise FileNotFoundError(f"recipe.json not found for run '{run_name}'")
-        current = json.loads(recipe_path.read_text(encoding="utf-8"))
+        current = paths.read_json(recipe_path)
         updated = config.deep_merge(current, patch)
         updated["run_name"] = rdir.name
         updated.setdefault("extensions", {})
@@ -803,7 +804,7 @@ def set_material_rules(
     with _run_lock(runs_root, rdir.name):
         if not recipe_path.is_file():
             raise FileNotFoundError(f"recipe.json not found for run '{run_name}'")
-        recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+        recipe = paths.read_json(recipe_path)
         mat_cfg = recipe.setdefault("materials", {})
         existing = list(mat_cfg.get("assignments", []))
         kept = [r for r in existing if str(r.get("group", "")) != safe_group]
@@ -835,7 +836,7 @@ def set_extension_data(
     with _run_lock(runs_root, rdir.name):
         if not recipe_path.is_file():
             raise FileNotFoundError(f"recipe.json not found for run '{run_name}'")
-        recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+        recipe = paths.read_json(recipe_path)
         exts = recipe.setdefault("extensions", {})
         if data is None:
             exts.pop(safe_ext, None)
@@ -852,6 +853,21 @@ def set_extension_data(
         }
 
 
+def _keep_failed_log(rdir: Path, log_path: Path) -> Path | None:
+    """Copy a failed render's Blender log to `<run>/logs/`, keeping only the newest few."""
+    try:
+        logs_dir = paths.ensure_within(rdir, rdir / "logs")
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        kept = paths.ensure_within(logs_dir, logs_dir / f"render_failed_{stamp}.log")
+        shutil.copyfile(log_path, kept)
+        for old in sorted(logs_dir.glob("render_failed_*.log"))[:-MAX_KEPT_FAILED_LOGS]:
+            old.unlink(missing_ok=True)
+        return kept
+    except (OSError, ValueError):
+        return None  # never replace the render failure itself with a logging problem
+
+
 def render_run(
     run_name: str,
     mode: str = "preview",
@@ -863,8 +879,12 @@ def render_run(
     workspace: str | Path | None = None,
     cancel_event: threading.Event | None = None,
     proc_holder: dict[str, Any] | None = None,
+    keep_failed_log: bool = False,
 ) -> dict[str, Any]:
-    """Render a run headless in Blender Cycles with external locking, log-file output (no pipe deadlock), and tree cancellation."""
+    """Render a run headless in Blender Cycles with external locking, log-file output (no pipe deadlock), and tree cancellation.
+
+    With `keep_failed_log=True` the full Blender log of a failed or timed-out render stays in `<run>/logs/`.
+    """
     blender_bin = config.find_blender_bin()
     if not blender_bin:
         raise RuntimeError(
@@ -887,8 +907,8 @@ def render_run(
         if not meta_path.is_file() or not recipe_path.is_file():
             raise FileNotFoundError(f"Run '{run_name}' not found at {rdir}")
 
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+        meta = paths.read_json(meta_path)
+        recipe = paths.read_json(recipe_path)
         _validate_recipe_cameras(recipe)
 
         # Match render_scene.py fallback exactly so caps cannot be bypassed
@@ -989,7 +1009,9 @@ def render_run(
                             raise RuntimeError("Render cancelled.")
                         if time.monotonic() >= deadline:
                             terminate_process_tree(proc)
-                            raise TimeoutError(f"Blender render exceeded timeout ({timeout_sec}s).")
+                            raise errors.BlenderRenderTimeoutError(
+                                f"Blender render exceeded timeout ({timeout_sec}s)."
+                            )
                         time.sleep(0.15)
                 except BaseException:
                     terminate_process_tree(proc)
@@ -1002,9 +1024,11 @@ def render_run(
             if proc.returncode != 0 or not report_path.is_file():
                 log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
                 log_tail = "\n".join(log_text.splitlines()[-50:])
-                raise RuntimeError(
+                raise errors.BlenderRenderError(
                     f"Blender render failed (exit={proc.returncode}, elapsed={elapsed}s).\n"
-                    f"--- BLENDER LOG ---\n{log_tail}"
+                    f"--- BLENDER LOG ---\n{log_tail}",
+                    reason=errors.render_failure_reason(log_text, proc.returncode),
+                    exit_code=proc.returncode,
                 )
 
             report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -1013,14 +1037,18 @@ def render_run(
             _write_json_atomic(rdir / "last_render_report.json", report)
             if report.get("blender_parts"):
                 parts_path = rdir / "parts.json"
-                parts_data = (
-                    json.loads(parts_path.read_text(encoding="utf-8")) if parts_path.is_file() else {}
-                )
+                parts_data = paths.read_json(parts_path) if parts_path.is_file() else {}
                 parts_data["blender_objects"] = report["blender_parts"]
                 parts_data["normalized_bounds_m"] = report.get("normalized_bounds_m")
                 _write_json_atomic(parts_path, parts_data)
 
             return report
+        except (errors.BlenderRenderError, errors.BlenderRenderTimeoutError) as exc:
+            cancelled = cancel_event is not None and cancel_event.is_set()
+            if keep_failed_log and not cancelled and log_path.is_file():
+                exc.log_text = log_path.read_text(encoding="utf-8", errors="replace")
+                exc.log_path = _keep_failed_log(rdir, log_path)
+            raise
         finally:
             for tmp_file in (job_path, report_path, presets_path, log_path):
                 try:

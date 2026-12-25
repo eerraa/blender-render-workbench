@@ -206,7 +206,9 @@ def send_live_command(
     first_line = raw.splitlines()[0]
     resp = json.loads(first_line)
     if not resp.get("ok"):
-        raise LiveBridgeError(resp.get("error", "Unknown Live Bridge error"))
+        # Whatever answers on that port must not be able to echo the token into an error message.
+        error = str(resp.get("error", "Unknown Live Bridge error"))
+        raise LiveBridgeError(error.replace(token, "[redacted]") if token else error)
     return resp.get("result", {})
 
 

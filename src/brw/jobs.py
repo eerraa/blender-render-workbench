@@ -10,7 +10,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from . import engine
+from . import engine, errors
 
 MAX_PENDING_JOBS = 4
 MAX_HISTORY = 32
@@ -88,15 +88,18 @@ class RenderJobManager:
                     output_tag=output_tag,
                     cancel_event=cancel_event,
                     proc_holder=proc_holder,
+                    keep_failed_log=True,
                 )
                 with self._lock:
                     rec["status"] = "cancelled" if cancel_event.is_set() else "completed"
                     rec["result"] = report
                     rec["finished_at"] = _now_iso()
             except Exception as exc:
+                cancelled = cancel_event.is_set()
+                error = "Render cancelled." if cancelled else errors.report_failure(exc, f"render job {job_id}")
                 with self._lock:
-                    rec["status"] = "cancelled" if cancel_event.is_set() else "failed"
-                    rec["error"] = str(exc)
+                    rec["status"] = "cancelled" if cancelled else "failed"
+                    rec["error"] = error
                     rec["finished_at"] = _now_iso()
 
         self._executor.submit(_worker)

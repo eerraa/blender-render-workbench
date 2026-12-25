@@ -36,7 +36,7 @@ def test_mcp_tool_schema_count_annotations_and_no_workspace_escape() -> None:
 
     assert set(by_name) == EXPECTED_TOOLS
     assert len(by_name) == 13
-    assert server.version == "0.1.0"
+    assert server.version == "0.1.1"
     assert "live_exec" not in by_name
     assert "keycaps" not in by_name
     assert "output_tag" in (by_name["render"].input_schema or {}).get("properties", {})

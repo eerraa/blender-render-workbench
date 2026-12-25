@@ -16,6 +16,7 @@ STEP / IGES / GLB / OBJ / FBX / USD / STL (+ 선택 추가 어셈블리)
   ├── parts.json         (감지된 파트 목록 및 메시 경로)
   ├── recipe.json        (단일 진실: 조명·HDRI·PBR 재질·카메라·확장 메타)
   ├── scene.blend        (언제든 Blender GUI에서 열어 확인)
+  ├── logs/              (MCP에서 실패한 최근 렌더 10건의 전체 Blender 로그)
   └── renders/           (preview_*.png / final_*.png)
         │
         ├──▶ CLI (`brw`) & MCP (`brw-mcp`)
@@ -69,6 +70,26 @@ brw mcp config --client generic   # Antigravity, Pi, Cursor, VS Code용 표준 m
 - `brw-mcp`는 **`live_exec` 없이** 정제된 **13개 도구**만 제공합니다(`doctor`, `catalog`, `create_run`, `add_assembly`, `remove_assembly`, `inspect_run`, `update_recipe`, `set_material_group`, `render`, `render_status`, `open_scene`, `live_status`, `live_sync_camera`).
 - 빠른 프리뷰는 `render(mode="preview")`, 고해상도/멀티앵글 최종 컷은 타임아웃을 피하기 위해 `render(mode="final", background=True)` → `render_status(job_id)`(또는 `cancel=True`)를 사용하세요.
 - `render`는 PNG 파일 경로를 반환하므로 에이전트의 이미지/파일 뷰어 도구로 실제 PNG를 확인하며 2~3회 반복 보정합니다.
+
+- 호출이 실패하면 CLI와 같은 까닭과 고를 수 있는 값을 돌려줍니다. 예상하지 못한 오류는 종류와 소스 위치도 알려 주며, 자세한 추적 기록은 서버의 stderr에 남습니다.
+- 렌더가 실패하면(기다리는 렌더와 `background=True` 모두) 까닭이 먼저 오고, 이어서 `runs/<name>/logs/`에 남은 전체 Blender 로그의 경로와 로그 내용이 옵니다(12,000자를 넘으면 끝부분만).
+
+### 켜는 명령에서 폴더 정하기
+
+`brw-mcp`는 CLI와 같은 폴더를 씁니다. 그런데 MCP 클라이언트 중에는 환경 변수를 넘기지 않거나 서버마다 빈 사용자 폴더를 주는 것이 있습니다. 그러면 기존 실행, `config.toml`, HDRI가 보이지 않고 새 결과도 그 폴더에 남습니다. 이때는 켜는 명령에 폴더를 적습니다.
+
+```bash
+brw-mcp --workspace "D:\renders" --config-dir "D:\brw\config" --cache-dir "D:\brw\cache" --runtime-dir "D:\brw\live"
+```
+
+| 옵션 | 대신하는 환경 변수 | 담는 것 |
+| :--- | :--- | :--- |
+| `--workspace` | `BRW_WORKSPACE` | 실행 폴더와 렌더 결과 |
+| `--config-dir` | `BRW_CONFIG_DIR` | `config.toml`, `profiles/`, `materials/` |
+| `--cache-dir` | `BRW_CACHE_DIR` | `assets/` 안의 HDRI (Windows에서는 `--runtime-dir`이 없으면 Live Bridge 연결 정보도) |
+| `--runtime-dir` | `BRW_RUNTIME_DIR` | Live Bridge 연결 정보. 접속 토큰이 들어 있으므로 내 계정만 읽을 수 있는 폴더로 정하세요 |
+
+모두 선택 사항이며 절대 경로로 적습니다. 적지 않은 것은 환경 변수, `config.toml`, OS 기본값을 그대로 따릅니다. `brw mcp config --client <client> --pin-dirs`는 지금 CLI가 쓰는 폴더를 적은 스니펫을 출력합니다(다른 실행 폴더는 `brw --workspace <dir> mcp config ...`). 실제로 쓰는 폴더는 `doctor` 도구로 확인할 수 있습니다. CLI와 다른 폴더를 정했다면 `brw`를 쓸 때도 같은 환경 변수를 정하세요. 예를 들어 `brw assets fetch-hdris`에는 `BRW_CACHE_DIR`이 필요합니다.
 
 ## 도메인 워크플로우 확장 (예: 키캡·데칼·라벨)
 

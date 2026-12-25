@@ -17,7 +17,7 @@ from typing import Any
 
 from . import paths
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 DEFAULT_PROFILE = "studio-clean"
 EXR_MAGIC = b"\x76\x2f\x31\x01"
 HDRI_EXTS = {".exr", ".hdr"}
@@ -36,8 +36,12 @@ def load_config() -> dict[str, Any]:
     cfg_path = paths.get_config_path()
     if not cfg_path.is_file():
         return {}
-    with cfg_path.open("rb") as fh:
-        data = tomllib.load(fh)
+    try:
+        with cfg_path.open("rb") as fh:
+            data = tomllib.load(fh)
+    except ValueError as exc:
+        exc.add_note(f"While reading {cfg_path}")
+        raise
     return data if isinstance(data, dict) else {}
 
 
@@ -140,7 +144,7 @@ def list_profiles() -> list[dict[str, Any]]:
             continue
         source = "builtin" if idx == 0 else "user"
         for p in sorted(d.glob("*.json")):
-            data = json.loads(p.read_text(encoding="utf-8-sig"))
+            data = paths.read_json(p, encoding="utf-8-sig")
             # Use filename stem as canonical lookup ID so list_profiles() always matches load_profile()
             name = p.stem
             by_name[name] = {
@@ -159,7 +163,7 @@ def load_profile(name: str) -> dict[str, Any]:
             continue
         cand = paths.ensure_within(d, d / f"{safe}.json")
         if cand.is_file():
-            data = json.loads(cand.read_text(encoding="utf-8-sig"))
+            data = paths.read_json(cand, encoding="utf-8-sig")
             data.setdefault("extensions", {})
             return data
 
@@ -177,7 +181,7 @@ def load_material_presets() -> dict[str, dict[str, Any]]:
     user_mat_dir = paths.get_config_dir() / "materials"
     if user_mat_dir.is_dir():
         for p in sorted(user_mat_dir.glob("*.json")):
-            overlay = json.loads(p.read_text(encoding="utf-8-sig"))
+            overlay = paths.read_json(p, encoding="utf-8-sig")
             if isinstance(overlay, dict):
                 merged.update(overlay)
 

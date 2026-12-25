@@ -3,7 +3,7 @@
 Shared instructions for Claude Code, Codex CLI, Antigravity, Pi, and human contributors. For end-user CAD rendering sessions from external project directories, use the single-source entry skill [skills/brw/SKILL.md](skills/brw/SKILL.md) (junctioned into `~/.agents/skills/brw` and `~/.claude/skills/brw`).
 
 ## Core Principles
-1. **Original CAD Preservation:** Every run lives in an isolated workspace (`<user_data_dir>/brw/runs/<run>/` or `BRW_WORKSPACE`). Original input files are copied into `original/` and treated read-only. Overwrites require an existing `run_meta.json`, back up atomically into `.trash/`, and roll back on conversion failure.
+1. **Original CAD Preservation:** Every run lives in an isolated workspace (`<user_data_dir>/brw/runs/<run>/`, `BRW_WORKSPACE` or `brw-mcp --workspace`). Original input files are copied into `original/` and treated read-only. Overwrites require an existing `run_meta.json`, back up atomically into `.trash/`, and roll back on conversion failure.
 2. **Declarative `recipe.json` as Single Source of Truth:** Lighting, HDRI, PBR materials, assembly alignment, cameras, exposure, and extension metadata (`extensions.*`) live in `recipe.json` so renders are reproducible.
 3. **Visual Feedback Loop Required:** Never guess render quality from text. Render a fast `preview`, inspect the returned PNG file path(s) visually, refine `recipe.json` 2–3 iterations, then run `final` (via `render(..., background=True)` + `render_status` in MCP).
 4. **General-Purpose Core:** Keep `src/brw/` domain-agnostic. Domain-specific workflows belong in external packages/skills built on the Tier-1 Python SDK (`get_run`, `tessellate_step`, `add_assembly`, `set_material_rules(group=..., position=...)`, `set_extension_data`).
